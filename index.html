@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Presidente: A Última Linha</title>
+<style>
+  :root{
+    --bg:#080d13;
+    --painel:#0f1720;
+    --painel2:#131e29;
+    --borda:#223547;
+    --texto:#dce8f2;
+    --muted:#7f96ab;
+    --ciano:#49d4e8;
+    --verde:#4ade80;
+    --amarelo:#fbbf24;
+    --laranja:#fb923c;
+    --vermelho:#ef4444;
+    --branco:#f5f9fc;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(1100px 600px at 78% -10%, rgba(73,212,232,.10), transparent 60%),
+      radial-gradient(900px 500px at 10% 110%, rgba(239,68,68,.09), transparent 60%),
+      var(--bg);
+    color:var(--texto);
+    font-family:Inter,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:99;
+    background:repeating-linear-gradient(to bottom,rgba(255,255,255,.018) 0 1px,transparent 1px 4px);
+    opacity:.6;
+  }
+  .mono{font-family:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace}
+  #app{max-width:1180px;margin:0 auto;padding:22px 18px 60px}
+
+  /* Tela inicial */
+  .intro{min-height:calc(100vh - 60px);display:grid;place-items:center}
+  .intro-card{
+    width:min(760px,100%);background:linear-gradient(160deg,rgba(19,30,41,.96),rgba(10,16,23,.96));
+    border:1px solid var(--borda);border-radius:16px;padding:38px 34px;
+    box-shadow:0 30px 90px rgba(0,0,0,.55);position:relative;overflow:hidden;
+  }
+  .intro-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--ciano),var(--amarelo),var(--vermelho))}
+  .selo{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--amarelo);border:1px solid rgba(251,191,36,.35);border-radius:999px;padding:5px 12px;background:rgba(251,191,36,.06)}
+  .selo .ponto{width:7px;height:7px;border-radius:50%;background:var(--vermelho);box-shadow:0 0 12px var(--vermelho);animation:pisca 1.4s infinite}
+  @keyframes pisca{50%{opacity:.25}}
+  h1{font-size:clamp(32px,6vw,56px);line-height:1.05;margin:20px 0 6px;letter-spacing:-.02em;color:var(--branco)}
+  h1 span{color:var(--vermelho)}
+  .subtitulo{color:var(--muted);font-size:16px;max-width:600px;margin:0 0 24px}
+  .briefing-intro{background:rgba(73,212,232,.06);border:1px solid rgba(73,212,232,.2);border-left:3px solid var(--ciano);border-radius:8px;padding:14px 16px;margin-bottom:24px;font-size:14px;color:#bdd3e3}
+  .campo{display:block;margin-bottom:18px}
+  .campo label{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  input[type=text]{
+    width:100%;background:#0a1219;border:1px solid var(--borda);border-radius:8px;color:var(--branco);
+    padding:13px 14px;font-size:16px;outline:none;transition:.2s;font-family:inherit;
+  }
+  input[type=text]:focus{border-color:var(--ciano);box-shadow:0 0 0 3px rgba(73,212,232,.12)}
+  .difs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}
+  .dif{
+    cursor:pointer;text-align:left;background:#0b141c;border:1px solid var(--borda);border-radius:9px;
+    padding:12px;color:var(--texto);transition:.18s;font-family:inherit;
+  }
+  .dif:hover{border-color:#3b5a74;transform:translateY(-2px)}
+  .dif.ativo{border-color:var(--ciano);background:rgba(73,212,232,.09);box-shadow:0 0 0 1px rgba(73,212,232,.25)}
+  .dif strong{display:block;font-size:14px}
+  .dif small{color:var(--muted);font-size:11.5px;display:block;margin-top:3px;line-height:1.35}
+  .btn{
+    cursor:pointer;border:0;border-radius:9px;padding:13px 20px;font-size:14px;font-weight:700;
+    letter-spacing:.03em;transition:.18s;font-family:inherit;
+  }
+  .btn-primary{background:linear-gradient(135deg,var(--ciano),#2ba7bd);color:#04141a;box-shadow:0 8px 24px rgba(73,212,232,.2)}
+  .btn-primary:hover{filter:brightness(1.1);transform:translateY(-1px)}
+  .btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--borda)}
+  .btn-ghost:hover{color:var(--texto);border-color:#3b5a74}
+  .btn-linha{background:rgba(239,68,68,.12);color:#fca5a5;border:1px solid rgba(239,68,68,.35)}
+  .btn-linha:hover{background:rgba(239,68,68,.2)}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important;filter:none!important}
+  .btn-full{width:100%}
+  .aviso-save{font-size:12px;color:var(--muted);margin-top:14px;text-align:center;min-height:18px}
+
+  /* Cabeçalho */
+  .topo{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+  .identidade{display:flex;align-items:center;gap:12px}
+  .brasao{
+    width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-size:20px;
+    background:linear-gradient(150deg,#17313f,#0c1620);border:1px solid #2b4a5d;color:var(--ciano)
+  }
+  .identidade h2{margin:0;font-size:16px;color:var(--branco)}
+  .identidade small{color:var(--muted);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
+  .relogio{text-align:right}
+  .relogio .dia{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--amarelo)}
+  .relogio .hora{font-size:25px;color:var(--branco);font-weight:700;line-height:1.1}
+
+  /* Painel de estatísticas */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+  .stat{background:var(--painel);border:1px solid var(--borda);border-radius:10px;padding:10px 12px}
+  .stat-topo{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+  .stat-topo b{color:var(--branco);font-size:13px}
+  .trilha{height:6px;border-radius:9px;background:#1b2a37;overflow:hidden}
+  .preenchimento{height:100%;border-radius:9px;transition:width .55s cubic-bezier(.2,.8,.2,1)}
+  .stat.perigo{border-color:rgba(239,68,68,.5);background:linear-gradient(180deg,rgba(239,68,68,.07),rgba(15,23,32,.9))}
+  .capital{display:flex;align-items:center;gap:8px;margin-top:4px;color:var(--muted);font-size:12px}
+  .pips{display:flex;gap:4px}
+  .pip{width:9px;height:9px;border-radius:50%;background:#253746;border:1px solid #37506a}
+  .pip.cheio{background:var(--amarelo);border-color:var(--amarelo);box-shadow:0 0 8px rgba(251,191,36,.5)}
+
+  /* Grade principal */
+  .grade{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+  .cartao{background:var(--painel);border:1px solid var(--borda);border-radius:12px;overflow:hidden}
+  .cartao-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--borda);background:rgba(255,255,255,.015)}
+  .tag{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+  .tag.crise{color:var(--vermelho)}
+  .tag.briefing{color:var(--ciano)}
+  .tag.resultado{color:var(--verde)}
+  .etapa{font-size:11px;color:var(--muted)}
+  .corpo{padding:22px 22px 20px}
+  .corpo h3{margin:0 0 12px;font-size:clamp(20px,3vw,27px);color:var(--branco);letter-spacing:-.01em}
+  .texto-crise{font-size:15px;color:#c4d6e5;white-space:pre-line}
+  .citacao{
+    margin:20px 0 4px;padding:12px 15px;border-left:3px solid var(--amarelo);
+    background:rgba(251,191,36,.055);border-radius:0 8px 8px 0;font-size:13.5px;color:#e5d5b3
+  }
+  .citacao b{color:var(--amarelo);display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:3px}
+  .opcoes{display:grid;gap:10px;margin-top:22px}
+  .opcao{
+    width:100%;text-align:left;cursor:pointer;background:var(--painel2);border:1px solid #2a3d50;
+    border-radius:10px;padding:14px 16px;color:var(--texto);transition:.16s;font-family:inherit;position:relative
+  }
+  .opcao:hover:not(:disabled){border-color:var(--ciano);background:#182734;transform:translateX(3px)}
+  .opcao:disabled{opacity:.42;cursor:not-allowed}
+  .opcao .rotulo{font-weight:700;font-size:14.5px;color:var(--branco);display:flex;align-items:center;gap:9px}
+  .opcao .letra{
+    width:22px;height:22px;flex:none;border-radius:6px;background:#22384a;color:var(--ciano);
+    display:grid;place-items:center;font-size:11px;font-weight:800
+  }
+  .opcao .detalhe{font-size:12.5px;color:var(--muted);margin:6px 0 0 31px}
+  .custo{font-size:10.5px;letter-spacing:.06em;color:var(--amarelo);border:1px solid rgba(251,191,36,.3);border-radius:5px;padding:1px 6px;margin-left:auto;white-space:nowrap}
+  .dica-key{font-size:10px;color:#526b81;margin-left:auto}
+  .painel-lateral{display:grid;gap:14px}
+  .lateral-titulo{padding:11px 15px;border-bottom:1px solid var(--borda);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .diario{padding:8px 14px 14px;max-height:330px;overflow:auto;font-size:12.5px}
+  .diario::-webkit-scrollbar{width:6px}
+  .diario::-webkit-scrollbar-thumb{background:#2b4358;border-radius:9px}
+  .entrada{padding:9px 0;border-bottom:1px dashed #1e3040}
+  .entrada:last-child{border-bottom:0}
+  .entrada .dia-mini{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ciano)}
+  .entrada p{margin:3px 0 0;color:#a8bccd}
+  .medidor{padding:14px 16px}
+  .medidor .linha{display:flex;justify-content:space-between;font-size:12px;margin-bottom:7px}
+  .medidor .linha b{color:var(--vermelho)}
+  .barra-grande{height:9px;border-radius:9px;background:#1c2c3a;overflow:hidden}
+  .barra-grande i{display:block;height:100%;background:linear-gradient(90deg,var(--amarelo),var(--vermelho));transition:width .5s}
+  .medidor small{display:block;color:var(--muted);font-size:11px;margin-top:8px}
+  .acoes-laterais{display:grid;gap:8px;padding:14px}
+  .acoes-laterais .btn{padding:10px 12px;font-size:12.5px}
+
+  /* Resultado */
+  .resultado-card .corpo{padding-top:24px}
+  .selo-resultado{display:inline-block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--verde);border:1px solid rgba(74,222,128,.35);background:rgba(74,222,128,.07);border-radius:999px;padding:4px 11px;margin-bottom:14px}
+  .narrativa{font-size:15px;color:#cadceb;white-space:pre-line;margin:0 0 20px}
+  .deltas{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+  .delta{font-size:12px;padding:6px 10px;border-radius:7px;background:#101d28;border:1px solid var(--borda)}
+  .delta.pos{color:var(--verde);border-color:rgba(74,222,128,.28)}
+  .delta.neg{color:#fca5a5;border-color:rgba(239,68,68,.3)}
+  .rodape-acoes{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+  /* Finais */
+  .final-wrap{min-height:calc(100vh - 60px);display:grid;place-items:center}
+  .final-card{width:min(720px,100%);background:linear-gradient(160deg,rgba(19,30,41,.97),rgba(10,16,23,.97));border:1px solid var(--borda);border-radius:16px;padding:36px;box-shadow:0 30px 90px rgba(0,0,0,.55);text-align:center;position:relative;overflow:hidden}
+  .final-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--cor-final,var(--ciano))}
+  .final-icon{font-size:50px;line-height:1;margin-bottom:10px}
+  .final-card h2{font-size:clamp(26px,5vw,40px);margin:0 0 8px;color:var(--branco);letter-spacing:-.02em}
+  .final-tipo{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--cor-final,var(--ciano));margin-bottom:18px}
+  .final-texto{color:#c2d5e5;font-size:15px;text-align:left;white-space:pre-line;margin-bottom:24px}
+  .relatorio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:left;margin-bottom:24px}
+  .relatorio div{background:#0b141d;border:1px solid var(--borda);border-radius:8px;padding:10px}
+  .relatorio span{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+  .relatorio b{font-size:17px;color:var(--branco)}
+  .final-acoes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:#162634;border:1px solid #35536b;color:var(--branco);padding:10px 18px;border-radius:9px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;z-index:200;box-shadow:0 12px 30px rgba(0,0,0,.4)}
+  .toast.mostrar{opacity:1;transform:translateX(-50%) translateY(0)}
+  .escondido{display:none!important}
+  @media(max-width:860px){.grade{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}.diario{max-height:220px}}
+  @media(max-width:520px){.stats{grid-template-columns:1fr}.difs{grid-template-columns:1fr}.corpo{padding:18px}.relatorio{grid-template-columns:repeat(2,1fr)}#app{padding:14px 12px 40px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   PRESIDENTE: A ÚLTIMA LINHA — jogo de decisões geopolíticas
+   ============================================================ */
+
+const NOMES_STATS = {
+  aprovacao:   { nome: "Aprovação",   cor: "#49d4e8", bom: "alta" },
+  economia:    { nome: "Economia",    cor: "#4ade80", bom: "alta" },
+  defesa:      { nome: "Defesa",      cor: "#93c5fd", bom: "alta" },
+  diplomacia:  { nome: "Diplomacia",  cor: "#a78bfa", bom: "alta" },
+  estabilidade:{ nome: "Estabilidade",cor: "#fbbf24", bom: "alta" },
+  tensao:      { nome: "Tensão global", cor: "#ef4444", bom: "baixa" }
+};
+
+const DIFICULDADES = {
+  facil:   { nome:"Negociador",  desc:"Mais margem de erro e capital político.", tensao:-8, capital:2, economia:6 },
+  normal:  { nome:"Estadista",   desc:"O equilíbrio entre paz e firmeza.",      tensao:0,  capital:0, economia:0 },
+  dificil: { nome:"Borda da guerra", desc:"O mundo já desconfia de você.",     tensao:12, capital:-1, economia:-6 }
+};
+
+/* Cada slot do roteiro pode conter vários eventos; o primeiro cujo `cond` for válido entra na partida. */
+const ROTEIRO = [
+  [{
+    tipo:"crise", titulo:"Apagão na fronteira leste",
+    texto:"Às 03h12, uma usina de energia na província de Valmira foi sabotada. Areia e fios de cobre queimados apontam para grupos ligados à Federação de Kord — ou para uma provocação interna. A imprensa já diz que foi um ataque estrangeiro.\nSeu conselho espera uma resposta antes do café da manhã.",
+    conselho:{ nome:"General H. Vane", texto:"Se o país parecer fraco agora, testarão nossa fronteira outra vez." },
+    opcoes:[
+      { texto:"Ordenar retaliação cibernética imediata", detalhe:"Desativa três subestações do lado de Kord. Risco de escalada.", efeitos:{defesa:6, aprovacao:6, tensao:12, diplomacia:-7}, resultado:"Os sistemas de Kord caíram por 40 minutos. Os rádios estatais chamaram isso de 'ato de guerra'. A população aplaude. Os embaixadores, menos.", flags:{retaliacao:true} },
+      { texto:"Pedir investigação internacional", detalhe:"Convidar observadores da Liga das Nações. Lento, mas transparente.", efeitos:{diplomacia:9, tensao:-4, aprovacao:-4, estabilidade:3}, resultado:"A Liga aceitou enviar peritos em 36 horas. A medida custou pontos com os hardliners, mas a televisão estatal de Kord baixou o tom. Um começo.", flags:{investigacao:true} },
+      { texto:"Reparar em silêncio e comprar tempo", detalhe:"Sem culpar ninguém publicamente. A energia volta em 48h.", efeitos:{economia:-5, estabilidade:5, tensao:-6, aprovacao:-3}, resultado:"A luz voltou antes da previsão. Nenhuma bandeira foi queimada. Nenhuma manchete gritou guerra. Às vezes, governar é não dar palco ao incêndio.", flags:{silencio:true} }
+    ]
+  }],
+
+  [{
+    tipo:"crise", titulo:"Tanques na fronteira de Ardena",
+    texto:"Imagens de satélite mostram 180 blindados da Federação de Kord a 12 km da fronteira de Ardena. Eles alegam 'manobras de rotina'. Seu ministro da Defesa quer mobilizar a reserva. O chanceler pede uma ligação direta com o presidente de Kord.",
+    conselho:{ nome:"Chanceler Lívia Moraes", texto:"Mobilizar é responder. Ligar é reconhecer que ainda há tempo. Podemos fazer os dois — mas não sem custo." },
+    opcoes:[
+      { texto:"Mobilizar a reserva e fechar a fronteira", detalhe:"Sinal de força máxima.", custo:1, efeitos:{defesa:12, tensao:16, economia:-6, aprovacao:5}, resultado:"As bandeiras de ambos os lados se ergueram a 12 km de distância. Ninguém disparou. Ainda. Os mercados fecharam em queda de 7%.", flags:{mobilizado:true} },
+      { texto:"Ligação direta + zona desmilitarizada de 20 km", detalhe:"Recuar suas próprias tropas para criar espaço.", custo:1, efeitos:{diplomacia:12, tensao:-13, defesa:-5, aprovacao:-6, estabilidade:4}, resultado:"Depois de 47 minutos de conversa, Kord recuou 30 km. Você cedeu 20. A manchete: 'Recuo ou sabedoria?'. Os generais não dormiram bem.", flags:{desmilitarizada:true, canal:true} },
+      { texto:"Abrir corredor humanitário e pedir observadores", detalhe:"Ação simbólica que desarma o discurso de invasão.", efeitos:{diplomacia:7, estabilidade:6, tensao:-6, defesa:-3}, resultado:"Caminhões com mantimentos cruzaram a fronteira sob olhos de câmeras. A narrativa de 'agressão iminente' perdeu força na imprensa estrangeira.", flags:{corredor:true} }
+    ]
+  }],
+
+  [{
+    tipo:"crise", titulo:"A oferta de bases",
+    texto:"A Aliança do Norte oferece>US$ 12 bilhões em crédito e garantias de segurança se você permitir duas bases aéreas permanentes em solo nacional. Em troca, esperam alinhamento total no bloco ocidental. O parlamento está dividido.",
+    conselho:{ nome:"Ministra Sofia Aranha (Economia)", texto:"Doze bilhões não aparecem todo dia. Mas dívida que se paga com soberania é a mais cara de todas." },
+    opcoes:[
+      { texto:"Aceitar as bases e o crédito", detalhe:"Defesa e economia sobem; Kord vai reagir.", efeitos:{economia:14, defesa:12, diplomacia:8, tensao:14, aprovacao:-6, estabilidade:-4}, resultado:"Os primeiros aviões chegaram em 72 horas. Kord chamou a ilha de 'porta-aviões flutuante'. O tesouro, porém, respirou.", flags:{bases:true} },
+      { texto:"Recusar e manter neutralidade ativa", detalhe:"Independência, sem o dinheiro.", efeitos:{diplomacia:-5, economia:-7, estabilidade:8, aprovacao:6, tensao:-5}, resultado:"Sua recusa foi lida em duas capitais como coragem e em outra como ingratidão. O parlamento aplaudiu. O mercado, não.", flags:{neutro:true} },
+      { texto:"Aceitar o crédito, mas com inspeção parlamentar", detalhe:"Bases temporárias e mandato de revisão anual.", custo:1, efeitos:{economia:10, defesa:5, diplomacia:4, tensao:5, estabilidade:6, aprovacao:2}, resultado:"Um acordo híbrido: as bases existem, mas com bandeira mista e prazo de dois anos. Ninguém ficou plenamente satisfeito — o que, em diplomacia, costuma ser sinal de bom acordo.", flags:{bases_temporarias:true} }
+    ]
+  }],
+
+  [{
+    tipo:"briefing", titulo:"Briefing reservado · 06h40",
+    texto:"O chefe de inteligência deixou uma pasta sobre sua mesa: interceptações sugerem que Kord está testando um novo vetor de míssil de alcance intercontinental. A avaliação tem 60% de confiança. A decisão de como agir é sua — e o tempo é curto.",
+    conselho:{ nome:"Diretora Nara Peixoto (Inteligência)", texto:"Sessenta por cento é o suficiente para alarmar e insuficiente para provar. Cuidado com o que o senhor dispor no papel." },
+    opcoes:[
+      { texto:"Levar a pasta ao Conselho de Segurança", detalhe:"Transparência total, mesmo com dados incertos.", efeitos:{diplomacia:8, tensao:7, estabilidade:5, aprovacao:-2}, resultado:"O Conselho recebeu os relatórios. Dois países pediram calma; um pediu sanções. O vazamento começou três horas depois.", flags:{pasta_aberta:true} },
+      { texto:"Manter em canal restrito e ampliar a vigilância", detalhe:"Sigilo protege a fonte, mas aumenta a Pressão.", efeitos:{defesa:8, tensao:3, economia:-3}, resultado:"Novos radares foram ativados em silêncio. Sua fonte em Kord continua viva — por enquanto.", flags:{vigilancia:true} },
+      { texto:"Compartilhar apenas com a Aliança do Norte", detalhe:"Fortalecimento do bloco, sem exposição pública.", efeitos:{diplomacia:5, defesa:5, tensao:6, aprovacao:-3}, resultado:"Os aliados agradeceram e, em troca, pediram 'acesso aos dados brutos'. Você acabou de dever um favor.", flags:{favor_alianca:true} }
+    ]
+  }],
+
+  [{
+    tipo:"crise", titulo:"O ultimato de Kord",
+    texto:"Em rede nacional, o presidente de Kord exige a retirada imediata de 'todas as forças hostis' do seu lado da fronteira e ameaça 'medidas irreversíveis' em 48 horas. As bolsas despencam. Há filas nos postos de gasolina.",
+    conselho:{ nome:"General H. Vane", texto:"Eles estão testando seu pulso. Mas já viram nosso pulso na fronteira. A pergunta é qual mensagem queremos mandar agora." },
+    opcoes:[
+      { texto:"Responder com um contra-ultimato de 24 horas", detalhe:"Aumentar a aposta e exigir recuo.", custo:1, efeitos:{defesa:9, aprovacao:8, tensao:20, diplomacia:-10, estabilidade:-5}, resultado:"Seu discurso foi traduzido em 14 idiomas em minutos. Kord respondeu com uma única palavra: 'ACEITO O DESAFIO'. O relógio acelerou.", flags:{contra_ultimato:true} },
+      { texto:"Propor cúpula de emergência ainda hoje", detalhe:"Pedir mediação da Liga antes do prazo expirar.", custo:1, cond:g=>g.stats.diplomacia>=48 || g.flags.canal || g.flags.desmilitarizada, condTexto:"Exige Diplomacia 48+ ou canal diplomático aberto", efeitos:{diplomacia:14, tensao:-18, aprovacao:-5, estabilidade:8}, resultado:"A Liga confirmou a cúpula em 6 horas. Kord aceitou 'por cortesia'. O ultimato ficou suspenso — mas não retirado.", flags:{cupula:true, canal:true} },
+      { texto:"Retirar tropas da fronteira e anunciar trégua", detalhe:"Ceder primeiro para quebrar o ciclo.", efeitos:{tensao:-22, defesa:-10, aprovacao:-12, economia:5, estabilidade:4}, resultado:"O recuo foi transmitido ao vivo. Kord não atacou. Seus generais pediram demissão em bloco; você aceitou duas.", flags:{tregua:true} },
+      { texto:"Aguardar em silêncio e preparar defesa civil", detalhe:"Sem palavras novas, mas com abrigos e estoques.", efeitos:{estabilidade:9, defesa:4, economia:-6, aprovacao:-6, tensao:2}, resultado:"Você não respondeu. Em vez disso, abriu os abrigos e revisou os estoques. A população entendeu o recado — e temeu o que viria.", flags:{abrigos:true} }
+    ]
+  }],
+
+  [{
+    tipo:"crise", titulo:"Greve nos portos",
+    texto:"Os estivadores pararam em solidariedade às famílias dos reservistas mobilizados. É a maior greve em 20 anos. Kord transmite as imagens como prova de que seu país 'está se desintegrando'.",
+    conselho:{ nome:"Chanceler Lívia Moraes", texto:"A forma como o senhor tratar seus próprios cidadãos será vista em Kord antes do que qualquer comunicado." },
+    opcoes:[
+      { texto:"Requisitar os portos por decreto", detalhe:"Volta imediata ao trabalho, com multas.", efeitos:{economia:9, estabilidade:-12, aprovacao:-10, defesa:5, tensao:5}, resultado:"Os portos reabriram com escolta policial. A imagem das barricas deu a Kord o argumento que procurava.", flags:{decreto:true} },
+      { texto:"Receber uma delegação dos grevistas", detalhe:"Negociar acordo com garantias trabalhistas.", custo:1, efeitos:{estabilidade:12, aprovacao:9, economia:-6, tensao:-7, diplomacia:4}, resultado:"Depois de cinco horas, os sindicatos voltaram ao trabalho com um protocolo assinado. A televisão de Kord mudou de assunto.", flags:{acordo_trabalho:true} },
+      { texto:"Ignorar e deixar a crise se resolver", detalhe:"Nenhuma intervenção.", efeitos:{economia:-11, estabilidade:-8, aprovacao:-5, defesa:-3}, resultado:"A greve durou mais nove dias. O transitário de grãos cancelou dois contratos. Ninguém em Kord precisou inventar nada.", flags:{greve_longa:true} }
+    ]
+  }],
+
+  [{
+    tipo:"briefing", titulo:"A carta do embaixador",
+    texto:"O embaixador em Kord pediu uma conversa sigilosa. Ele diz ter um contato disposto a abrir um canal direto com o gabinete presidencial de lá — fora dos protocolos. É uma chance de desescalada, ou uma armadilha.",
+    conselho:{ nome:"Diretora Nara Peixoto (Inteligência)", texto:"Canais paralelos salvam vidas e derrubam governos. A diferença está em quem fica sabendo." },
+    opcoes:[
+      { texto:"Autorizar o canal secreto com verificação rigorosa", detalhe:"Arriscado, mas pode mudar o jogo.", custo:1, efeitos:{diplomacia:12, tensao:-10, estabilidade:3}, resultado:"Uma mensagem de três linhas chegou ao outro lado em 20 minutos. A resposta veio em duas: 'Estamos ouvindo.'", flags:{canal:true, canal_secreto:true} },
+      { texto:"Recusar e manter tudo pelo protocolo", detalhe:"Segurança institucional acima da velocidade.", efeitos:{estabilidade:6, diplomacia:-4, tensao:3}, resultado:"O embaixador concordou, mas saiu da sala visivelmente contrariado. A pasta oficial seguirá seu curso — devagar.", flags:{protocolo:true} },
+      { texto:"Usar o contato para desinformar Kord", detalhe:"Deixá-los acreditar que você cederá.", efeitos:{defesa:8, diplomacia:-11, tensao:12, aprovacao:4}, resultado:"A informação falsa chegou. Kord recuou uma brigada — e depois descobriu a origem. A confiança, se é que existia, acabou.", flags:{desinformacao:true} }
+    ]
+  }],
+
+  [{
+    tipo:"crise", titulo:"Bloqueio naval no estreito de Mir",
+    texto:"Navios de Kord interceptaram três cargueiros no estreito de Mir, alegando 'inspeção de segurança'. Um quarto navio, com medicamentos, está parado há 14 horas. A Aliança do Norte pede escolta armada.",
+    conselho:{ nome:"Almirante R. Tavares (Marinha)", texto:"Se a escolta entrar no estreito, pode ser o primeiro tiro. Se não entrar, pode ser o primeiro navio perdido." },
+    cond:g=>g.flags.bases || g.flags.bases_temporarias || g.flags.contra_ultimato || g.stats.tensao>50,
+    opcoes:[
+      { texto:"Enviar escolta armada imediatamente", detalhe:"Risco de confronto direto no mar.", custo:1, efeitos:{defesa:10, tensao:17, economia:3, aprovacao:6, diplomacia:-6}, resultado:"A escolta passou pelo estreito com holofotes apagados. Houve um disparo de advertência. Ninguém ferido. O mundo prendeu a respiração.", flags:{escolta:true} },
+      { texto:"Mediação da Liga com inspeção conjunta", detalhe:"Cargueiros vistoriados por observadores de ambos os lados.", efeitos:{diplomacia:11, tensao:-11, economia:-4, estabilidade:5}, resultado:"A inspeção conjunta durou 31 horas. Os medicamentos chegaram. O estreito voltou a fluir com uma bandeira da Liga hasteada.", flags:{mediacao_naval:true} },
+      { texto:"Desviar rotas pelo canal sul", detalhe:"Custo alto, zero confronto.", efeitos:{economia:-12, defesa:-2, tensao:-7, estabilidade:3}, resultado:"Os navios deram a volta. O frete encareceu 40%, mas nenhum marinheiro precisou escolher entre dois alvos.", flags:{rotas_sul:true} }
+    ]
+  },{
+    tipo:"crise", titulo:"Tempestade no estreito de Mir",
+    texto:"Uma tempestade tropical fechou o estreito de Mir por 36 horas. Cargueiros com medicamentos estão ancorados. A imprensa de Kord acusa seu país de 'bloquear ajuda humanitária'.",
+    conselho:{ nome:"Ministra Sofia Aranha (Economia)", texto:"A tempestade é real. A acusação também é — e vai durar mais que o vento." },
+    cond:g=>!(g.flags.bases || g.flags.bases_temporarias || g.flags.contra_ultimato || g.stats.tensao>50),
+    opcoes:[
+      { texto:"Abrir corredor aéreo de emergência", detalhe:"Custo logístico alto, gesto humanitário claro.", efeitos:{economia:-8, diplomacia:9, estabilidade:7, aprovacao:5}, resultado:"17 voos cruzaram a tempestade com escolta de busca e salvamento. As imagens de enfermeiras desembarcando correram o mundo.", flags:{corredor_aereo:true} },
+      { texto:"Esperar a tempestade passar", detalhe:"Nenhum risco adicional.", efeitos:{estabilidade:-4, economia:-3, aprovacao:-4}, resultado:"A tempestade passou. A acusação, infelizmente, ficou.", flags:{tempestade:true} },
+      { texto:"Convidar Kord para operação conjunta de resgate", detalhe:"Cooperação inesperada em meio à crise.", custo:1, efeitos:{diplomacia:13, tensao:-12, estabilidade:4}, resultado:"Dois helicópteros de Kord participaram do resgate. Foi a primeira foto dos dois povos trabalhando juntos em meses.", flags:{resgate_conjunto:true} }
+    ]
+  }],
+
+  [{
+    tipo:"crise", titulo:"O ministro quer guerra",
+    texto:"O ministro da Defesa entrou sem agendar e pediu sua assinatura para uma 'ordem de prontidão total', incluindo o lançamento de satélites militares sobre Kord. Ele diz que o parlamento vai apoiar. Você desconfia que ele quer mais do que isso.",
+    conselho:{ nome:"Chanceler Lívia Moraes", texto:"Ele não está pedindo uma assinatura. Está pedindo permissão para escrever a próxima página da história por você." },
+    opcoes:[
+      { texto:"Assinar a prontidão total", detalhe:"Fortalecimento máximo, escalada máxima.", efeitos:{defesa:15, tensao:18, diplomacia:-12, economia:-9, aprovacao:7, estabilidade:-6}, resultado:"A ordem foi transmitida em todos os comandos. O ministro sorriu como quem ganhou uma discussão antiga.", flags:{prontidao:true} },
+      { texto:"Demitir o ministro e nomear um civil", detalhe:"Reafirmar controle civil das Forças Armadas.", custo:2, efeitos:{estabilidade:14, defesa:-6, aprovacao:6, diplomacia:5, tensao:-8}, resultado:"A demissão surpreendeu o palácio. O general saiu sem fazer declaração. As Forças Armadas juraram lealdade à Constituição — não a ele.", flags:{controle_civil:true} },
+      { texto:"Ouvir, adiar a decisão 24h e consultar o parlamento", detalhe:"Ganha tempo e capital, perde iniciativa.", efeitos:{estabilidade:7, aprovacao:-3, tensao:-4, defesa:2}, resultado:"Você pediu 24 horas. O ministro concordou com a mandíbula cerrada. Em 24 horas, muita coisa pode mudar.", flags:{adiamento:true} }
+    ]
+  }],
+
+  [{
+    tipo:"crise", titulo:"Cúpula de Paz de Valmira",
+    texto:"A Liga das Nações sediou uma cúpula relâmpago na cidade neutra de Valmira. O presidente de Kord aceitou sentar à mesa — mas exige que você reconheça publicamente a 'zona de influência' deles no leste. O mundo inteiro está assistindo.",
+    conselho:{ nome:"Chanceler Lívia Moraes", texto:"Eles pedem uma linha no mapa. O senhor decidirá se vale o nome de milhões de pessoas." },
+    cond:g=>g.flags.cupula || g.flags.canal || g.flags.canal_secreto || g.stats.diplomacia>=58,
+    opcoes:[
+      { texto:"Assinar o acordo de paz com concessões territoriais", detalhe:"Paz imediata, mas com um custo moral e histórico.", custo:1, efeitos:{tensao:-32, diplomacia:15, estabilidade:8, defesa:-7, aprovacao:-12, economia:8}, resultado:"As canetas foram trocadas. Kord conseguiu sua zona de influência. Você conseguiu 4 milhões de pessoas vivas para ver o amanhecer. O parlamento vai chamar isso de rendição.", flags:{paz_assinada:true, concession:true} },
+      { texto:"Propor um acordo de 'congelamento' sem reconhecer a zona", detalhe:"Sem vitória para nenhum lado, sem derrota explícita.", custo:2, efeitos:{tensao:-24, diplomacia:12, estabilidade:6, aprovacao:4, defesa:-2}, resultado:"O documento fala em 'linhas de contenção temporárias e monitoradas'. Ninguém ganhou. Ninguém perdeu o suficiente para voltar a atacar amanhã.", flags:{congelamento:true} },
+      { texto:"Recusar a condição e sair da mesa", detalhe:"Firmeza moral, risco de ruptura total.", efeitos:{tensao:16, diplomacia:-13, aprovacao:10, defesa:6, estabilidade:-8}, resultado:"Você se levantou antes do cafezinho. As câmeras registraram a cadeira vazia de Kord cinco minutos depois. A cúpula acabou.", flags:{cupula_rompida:true} }
+    ]
+  },{
+    tipo:"crise", titulo:"A sessão de emergência",
+    texto:"Sem cúpula possível, a Liga convocou uma sessão de emergência. Kord acusa seu país de 'beligerância' e pede sanções. Você tem 20 minutos para apresentar sua versão ao mundo.",
+    conselho:{ nome:"Embaixador C. Andrade", texto:"Vinte minutos. Um discurso pode acalmar uma plenária ou fechar uma fronteira." },
+    cond:g=>!(g.flags.cupula || g.flags.canal || g.flags.canal_secreto || g.stats.diplomacia>=58),
+    opcoes:[
+      { texto:"Defender-se com documentos e proposta de mediação", detalhe:"Dados concretos acalmam o plenário.", efeitos:{diplomacia:10, tensao:-12, estabilidade:5, aprovacao:3}, resultado:"A apresentação durou 11 minutos. Três países mudaram de posição. Uma nova rodada de mediação foi marcada.", flags:{mediacao_plenario:true} },
+      { texto:"Atacar Kord verbalmente e exigir compensações", detalhe:"A plateia interna aplaude; a externa, não.", efeitos:{aprovacao:11, tensao:14, diplomacia:-12, estabilidade:-4}, resultado:"O discurso foi aplaudido em pé em casa. Em Valmira, o representante de Kord pediu a palavra e anunciou 'medidas práticas'.", flags:{discurso_duro:true} },
+      { texto:"Anunciar abertura unilateral de fronteiras humanitárias", detalhe:"Gesto que desarma o discurso de sanção.", custo:1, efeitos:{diplomacia:12, estabilidade:9, economia:-6, tensao:-9, aprovacao:5}, resultado:"A proposta humanitária surpreendeu a plenária. A moção de sanções foi arquivada por um voto. A fronteira abriu no dia seguinte.", flags:{fronteira_aberta:true} }
+    ]
+  }],
+
+  [{
+    tipo:"crise", titulo:"48 horas — o último comunicado",
+    texto:"Chegou a mensagem final de Kord. Há duas opções sobre a mesa: aceitar a mediação internacional com supervisão de longo prazo, ou manter a prontidão e esperar que eles recuem primeiro. Seus assessores estão em silêncio. A decisão é sua, presidente.",
+    conselho:{ nome:"Chanceler Lívia Moraes", texto:"Presidente, o senhor já tomou dezenas de decisões. Esta é a última que realmente importa." },
+    opcoes:[
+      { texto:"Aceitar a mediação internacional definitiva", detalhe:"Aposta máxima na diplomacia.", custo:1, efeitos:{diplomacia:14, tensao:-25, estabilidade:7, defesa:-5, aprovacao:-3}, resultado:"O comunicado foi enviado às 04h. Às 06h, Kord confirmou. O mundo não virou para melhor de uma vez — mas o relógio parou de correr.", flags:{final_mediacao:true} },
+      { texto:"Manter a prontidão e emitir um aviso final", detalhe:"Aposta máxima na dissuasão.", custo:1, cond:g=>g.stats.defesa>=58, condTexto:"Exige Defesa 58+", efeitos:{defesa:12, tensao:14, aprovacao:8, diplomacia:-8, estabilidade:-4}, resultado:"As forças permaneceram em posição. Kord não avançou. Nem recuou. O mundo entrou numa noite longa e silenciosa.", flags:{final_dissuasao:true} },
+      { texto:"Retirar todas as tropas e pedir garantias escritas", detalhe:"Desescalada unilateral total.", efeitos:{tensao:-30, defesa:-14, aprovacao:-14, estabilidade:6, economia:4}, resultado:"A retirada começou ao amanhecer. Kord divulgou garantias por escrito na mesma noite. Houve quem chamasse de capitulação. Houve quem chamasse de coragem.", flags:{final_retirada:true} }
+    ]
+  }]
+];
+
+/* ============================================================
+   Estado e utilidades
+   ============================================================ */
+
+const CHAVE_SAVE = "presidente_ultima_linha_v1";
+let g = null;
+let etapa = "intro"; // intro | crise | resultado | final
+let criseAtual = null;
+let resultadoAtual = null;
+let sugestaoTecla = 0;
+
+const el = id => document.getElementById(id);
+function esc(v){ return String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function clamp(n){ return Math.max(0, Math.min(100, Math.round(n))); }
+function fix(n){ return clamp(n); }
+
+function toast(msg){
+  const t = el("toast");
+  t.textContent = msg;
+  t.classList.add("mostrar");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=>t.classList.remove("mostrar"), 2400);
+}
+
+function salvar(){
+  if(!g || etapa==="intro") return;
+  try{
+    localStorage.setItem(CHAVE_SAVE, JSON.stringify({g, etapa, criseId: criseAtual&&criseAtual.id, resultadoAtual}));
+  }catch(e){ /* modo privado: seguir sem salvar */ }
+}
+
+function carregar(){
+  try{
+    const dado = JSON.parse(localStorage.getItem(CHAVE_SAVE) || "null");
+    if(dado && dado.g && dado.g.nome && dado.etapa !== "final") return dado;
+  }catch(e){}
+  return null;
+}
+
+function novoJogo(nome, dificuldade){
+  const d = DIFICULDADES[dificuldade];
+  g = {
+    nome: nome.trim().slice(0,28) || "Presidente",
+    dificuldade,
+    stats:{
+      aprovacao:55, economia: fix(55+d.economia), defesa:50,
+      diplomacia:45, estabilidade:60, tensao: fix(32+d.tensao)
+    },
+    capital: Math.max(0, 3+d.capital),
+    flags:{},
+    historico:[],
+    indice:0,
+    horas:8,
+    dias:1,
+    escolhas:0,
+    final:null
+  };
+  etapa="crise";
+  proximaCrise();
+}
+
+function avancarRelogio(){
+  g.horas += 7 + (g.indice%3);
+  while(g.horas >= 24){ g.horas -= 24; g.dias++; }
+}
+
+function registrar(titulo, texto){
+  g.historico.unshift({ dia:g.dias, hora:fmtHora(), titulo, texto });
+  if(g.historico.length > 40) g.historico.pop();
+}
+
+function fmtHora(){ return String(g.horas).padStart(2,"0") + ":00"; }
+
+function prepararEvento(slot){
+  const candidatos = slot.filter(ev => !ev.cond || ev.cond(g));
+  const ev = candidatos.length ? candidatos[0] : slot[0];
+  criseAtual = ev;
+  criseAtual.id = ROTEIRO.indexOf(slot) + ":" + ev.titulo;
+}
+
+function proximaCrise(){
+  if(g.indice >= ROTEIRO.length){ finalizar("tempo"); return; }
+  prepararEvento(ROTEIRO[g.indice]);
+  etapa = "crise";
+  render();
+  salvar();
+}
+
+function aplicarEfeitos(efeitos){
+  const deltas = [];
+  for(const [chave, valor] of Object.entries(efeitos||{})){
+    const antes = g.stats[chave];
+    g.stats[chave] = clamp(antes + valor);
+    const real = g.stats[chave] - antes;
+    if(real !== 0) deltas.push({chave, valor:real});
+  }
+  return deltas;
+}
+
+function escolher(i){
+  if(etapa!=="crise" || !criseAtual) return;
+  const op = criseAtual.opcoes[i];
+  if(!op || (op.cond && !op.cond(g)) || (op.custo||0) > g.capital) return;
+
+  g.capital -= op.custo||0;
+  const deltas = aplicarEfeitos(op.efeitos);
+  Object.assign(g.flags, op.flags||{});
+  g.escolhas++;
+  registrar(criseAtual.titulo, op.texto + " — " + op.resultado);
+  avancarRelogio();
+  g.indice++;
+
+  resultadoAtual = { titulo:criseAtual.titulo, opcao:op.texto, resultado:op.resultado, deltas, conselho:criseAtual.conselho };
+
+  const motivo = checarColapso();
+  if(motivo){ finalizar(motivo); return; }
+  etapa = "resultado";
+  render();
+  salvar();
+}
+
+function checarColapso(){
+  if(g.stats.tensao >= 100) return "nuclear";
+  if(g.stats.estabilidade <= 0) return "golpe";
+  if(g.stats.economia <= 0) return "colapso";
+  if(g.stats.defesa <= 0) return "invasao";
+  if(g.stats.aprovacao <= 0) return "renuncia";
+  return null;
+}
+
+/* ============================================================
+   Finais
+   ============================================================ */
+
+const FINAIS = {
+  nuclear:{ icon:"☢", nome:"O Último Amanhecer", tipo:"Fim · Guerra nuclear", cor:"#ef4444",
+    texto:"Às 04h17, os sensores detectaram lançamentos. Houve tempo para um comunicado, não para uma resposta.\n\nA linha que você tentou segurar por dias rompeu em minutos. A cidade de Valmira brilhou como o sol por 1,3 segundos.\n\nO mundo que você conhecia acabou antes do café da manhã." },
+  golpe:{ icon:"⚔", nome:"O Palácio Tomado", tipo:"Fim · Golpe de Estado", cor:"#fb923c",
+    texto:"Os tanques entraram na praça sem encontrar resistência. O palácio foi cercado por homens que juraram lealdade à Constituição — a deles.\n\nVocê assinou a renúncia com a mesma caneta com que começou esta crise.\n\nSem estabilidade, não há governo. Sem governo, não há paz." },
+  colapso:{ icon:"📉", nome:"O Colapso", tipo:"Fim · Falência nacional", cor:"#fb923c",
+    texto:"A moeda perdeu 90% do valor em quatro dias. Os supermercados esvaziaram antes dos tanques.\n\nKord não precisou atirar: a fome e a inflação fizeram o trabalho por eles.\n\nUm país que não paga seus professores não mantém suas fronteiras." },
+  invasao:{ icon:"🚜", nome:"A Fronteira Rompida", tipo:"Fim · Invasão", cor:"#ef4444",
+    texto:"Às 05h40, a primeira coluna cruzou Ardena. Não encontrou resistência organizada.\n\nVocê olhou pela janela do gabinete e viu as luzes da cidade se apagando em ondas, de oeste para leste.\n\nA dissuasão falhou quando deixou de ser acreditável." },
+  renuncia:{ icon:"📄", nome:"O Homem Sem Mandato", tipo:"Fim · Renúncia", cor:"#a78bfa",
+    texto:"O parlamento aprovou a moção de impedimento por 3 votos. O presidente de Kord cancelou a cúpula com uma ligação de 20 segundos.\n\nVocê saiu pela porta dos fundos, sem discurso. A crise continuou — agora sem ninguém para conduzi-la." },
+  tempo:{ icon:"⏳", nome:"O Relógio Zera", tipo:"Fim · Tempo esgotado", cor:"#fbbf24",
+    texto:"O prazo expirou. Nenhuma das partes cedeu, nenhuma garantia foi dada.\n\nO mundo entrou em um longo inverno de tensão: fronteiras fechadas, céus patrulhados, famílias separadas.\n\nVocê evitou o disparo. Não conseguiu evitar o medo." }
+};
+
+function calcularFinal(){
+  const s = g.stats;
+  if(s.tensao>=85) return { icon:"🔥", nome:"Beira do Abismo", tipo:"Fim · Paz instável", cor:"#ef4444",
+    texto:"Ninguém apertou o botão. Mas ambos os lados dormem com botas ao lado da cama.\n\nO acordo existe no papel; a confiança, não. Cada navio que cruza o estreito é uma provação.\n\nVocê comprou tempo. Só tempo." };
+  if(g.flags.canal_secreto && (g.flags.paz_assinada || g.flags.congelamento || g.flags.final_mediacao || s.tensao<=35)) return { icon:"🕊", nome:"O Canal Invisível", tipo:"Fim · Paz negociada", cor:"#4ade80",
+    texto:"Nenhuma foto foi publicada. Nenhuma cúpula foi transmitida. Mas, durante 11 noites, duas vozes conversaram sem plateia.\n\nQuando o mundo acordou, as tropas estavam recuando dos dois lados — e ninguém sabia quem tinha cedido primeiro.\n\nA melhor diplomacia é a que não precisa de manchetes." };
+  if(s.tensao<=32 && s.diplomacia>=62 && s.estabilidade>=45) return { icon:"🕊", nome:"Arquiteto da Paz", tipo:"Fim · Paz duradoura", cor:"#4ade80",
+    texto:"O tratado de Valmira foi assinado com tinta que ainda cheirava a fresco. Havia cláusulas de verificação, corredores humanitários e um compromisso de consulta obrigatória antes de qualquer manobra.\n\nDaqui a 20 anos, vão estudar este dia nas escolas. Com o seu nome." };
+  if(g.flags.prontidao && s.tensao<=55) return { icon:"🛡", nome:"Paz Pela Força", tipo:"Fim · Dissuasão", cor:"#93c5fd",
+    texto:"Kord recuou porque não tinha dúvidas sobre o que aconteceria se avançasse.\n\nVocê manteve o país inteiro e a fronteira intacta. O preço foi uma década de desconfiança e orçamentos militares que a próxima geração vai pagar." };
+  if(g.flags.paz_assinada) return { icon:"🕊", nome:"A Paz Compreendida", tipo:"Fim · Paz com concessões", cor:"#fbbf24",
+    texto:"O mapa mudou uma linha. As famílias daquela linha vão precisar de passaporte para visitar os parentes do outro lado.\n\nMas os sinos da catedral tocaram às 7h, e ninguém correu para o abrigo.\n\nA história chamará isso de concessão. Você chamará de sobrevivência." };
+  if(s.estabilidade>=68 && s.aprovacao>=62) return { icon:"🏛", nome:"O Mandato Inteiro", tipo:"Fim · Paz interna", cor:"#49d4e8",
+    texto:"O parlamento aprovou seu plano de reconstrução por unanimidade. O país saiu da crise mais unido do que entrou.\n\nKord continua ali, do outro lado da fronteira. Mas, por enquanto, o debate aqui é sobre escolas e salários — não sobre abrigos." };
+  if(s.economia>=70) return { icon:"💼", nome:"O Comerciante", tipo:"Fim · Paz econômica", cor:"#4ade80",
+    texto:"Os portos voltaram a operar antes do inverno. O comércio com países neutros dobrou.\n\nSeus críticos dizem que você comprou a paz. Seus aliados dizem que você a financiou.\n\nDe qualquer forma, as contas fecham — e isso já é muito." };
+  if(s.tensao>=45 && s.tensao<=68) return FINAIS.tempo;
+  return { icon:"🌫", nome:"Um Dia Por Vez", tipo:"Fim · Paz frágil", cor:"#a78bfa",
+    texto:"A crise passou sem manchetes de guerra. Nenhum tratado foi assinado, nenhuma bandeira baixada.\n\nVocê governou apagando incêndios, um por dia, até que o último brilho se apagou.\n\nAmanhã haverá outros. Por hoje, o país dorme em paz." };
+}
+
+function finalizar(motivo){
+  if(etapa==="final") return;
+  const f = motivo==="tempo" ? calcularFinal() : (FINAIS[motivo] || calcularFinal());
+  g.final = { ...f, motivo };
+  etapa="final";
+  render();
+  try{ localStorage.removeItem(CHAVE_SAVE); }catch(e){}
+}
+
+/* ============================================================
+   Renderização
+   ============================================================ */
+
+function htmlStats(){
+  const s = g.stats;
+  const cards = Object.entries(NOMES_STATS).map(([chave, info]) => {
+    const valor = s[chave];
+    const perigo = info.bom==="baixa" ? valor>=70 : valor<=25;
+    return `<div class="stat ${perigo?'perigo':''}">
+      <div class="stat-topo"><span>${info.nome}</span><b class="mono">${valor}</b></div>
+      <div class="trilha"><div class="preenchimento" style="width:${valor}%;background:${valor>=70&&info.bom==='baixa'?'var(--vermelho)':info.cor}"></div></div>
+    </div>`;
+  }).join("");
+
+  const pips = [0,1,2,3,4].map(i=>`<span class="pip ${i<g.capital?'cheio':''}"></span>`).join("");
+  return `<div class="stats">${cards}</div>
+    <div class="capital"><span>Capital político</span><span class="pips">${pips}</span><span class="mono">${g.capital}/5</span>
+    <span style="margin-left:auto;color:#5f788e">Use em decisões dispendiosas.</span></div>`;
+}
+
+function htmlTopo(){
+  return `<div class="topo">
+    <div class="identidade">
+      <div class="brasao">✦</div>
+      <div><h2>Presidente ${esc(g.nome)}</h2><small>República Federal de Aurora · Gabinete de Crise</small></div>
+    </div>
+    <div class="relogio"><div class="dia">Dia ${g.dias} · ${DIFICULDADES[g.dificuldade].nome}</div><div class="hora mono">${fmtHora()}</div></div>
+  </div>`;
+}
+
+function htmlDiario(){
+  const entradas = g.historico.length
+    ? g.historico.map(h=>`<div class="entrada"><div class="dia-mini">Dia ${h.dia} · ${esc(h.titulo)}</div><p>${esc(h.texto)}</p></div>`).join("")
+    : `<div class="entrada"><p style="color:#6f8599">Nenhuma decisão registrada ainda.</p></div>`;
+  return `<div class="cartao">
+    <div class="lateral-titulo">Diário de gabinete</div>
+    <div class="diario">${entradas}</div>
+  </div>`;
+}
+
+function htmlBarraTensao(){
+  const t = g.stats.tensao;
+  return `<div class="cartao">
+    <div class="lateral-titulo">Terminal de risco</div>
+    <div class="medidor">
+      <div class="linha"><span>Tensão global</span><b class="mono">${t}/100</b></div>
+      <div class="barra-grande"><i style="width:${t}%"></i></div>
+      <small>${t>=85?'⚠ ROMPIMENTO IMINENTE':t>=60?'Elevada — a diplomacia é urgente':t>=35?'Sob controle — por pouco':'Baixa — janela de desescalada aberta'}</small>
+    </div>
+  </div>`;
+}
+
+function htmlOpcoes(){
+  return criseAtual.opcoes.map((op,i)=>{
+    const custo = op.custo ? `<span class="custo">★ ${op.custo} CAPITAL</span>` : "";
+    const bloqueado = (op.cond && !op.cond(g)) || (op.custo||0)>g.capital;
+    const dica = bloqueado ? `<span class="dica-key">${op.cond && !op.cond(g) ? esc(op.condTexto||"Requisito não atendido") : "Capital insuficiente"}</span>` : `<span class="dica-key">${i+1}</span>`;
+    return `<button class="opcao" data-escolha="${i}" ${bloqueado?'disabled':''}>
+      <span class="rotulo"><span class="letra mono">${String.fromCharCode(65+i)}</span>${esc(op.texto)}${custo}${dica}</span>
+      <span class="detalhe">${esc(op.detalhe)}</span>
+    </button>`;
+  }).join("");
+}
+
+function htmlCrise(){
+  const ehBriefing = criseAtual.tipo==="briefing";
+  return `<div class="cartao">
+    <div class="cartao-head">
+      <span class="tag ${ehBriefing?'briefing':'crise'}">${ehBriefing?'◈ Briefing reservado':'◉ Crise em andamento'}</span>
+      <span class="etapa">Dossiê ${g.indice+1} de ${ROTEIRO.length}</span>
+    </div>
+    <div class="corpo">
+      <h3>${esc(criseAtual.titulo)}</h3>
+      <div class="texto-crise">${esc(criseAtual.texto)}</div>
+      <div class="citacao"><b>${esc(criseAtual.conselho.nome)}</b>${esc(criseAtual.conselho.texto)}</div>
+      <div class="opcoes">${htmlOpcoes()}</div>
+    </div>
+  </div>`;
+}
+
+function htmlResultado(){
+  const deltas = resultadoAtual.deltas.length
+    ? resultadoAtual.deltas.map(d=>`<span class="delta ${d.valor>0?'pos':'neg'} mono">${NOMES_STATS[d.chave].nome} ${d.valor>0?'+':''}${d.valor}</span>`).join("")
+    : `<span class="delta">Nenhuma mudança mensurável</span>`;
+  return `<div class="cartao resultado-card">
+    <div class="cartao-head">
+      <span class="tag resultado">✓ Decisão registrada</span>
+      <span class="etapa">Dossiê ${g.indice} de ${ROTEIRO.length}</span>
+    </div>
+    <div class="corpo">
+      <span class="selo-resultado">${esc(resultadoAtual.opcao)}</span>
+      <h3>${esc(resultadoAtual.titulo)}</h3>
+      <p class="narrativa">${esc(resultadoAtual.resultado)}</p>
+      <div class="deltas">${deltas}</div>
+      <div class="rodape-acoes">
+        <button class="btn btn-primary" id="proximo">${g.indice>=ROTEIRO.length?'Ver desfecho →':'Próxima crise →'}</button>
+        <button class="btn btn-ghost" id="ver-diario">Ver diário</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function htmlJogo(){
+  const conteudo = etapa==="crise" ? htmlCrise() : htmlResultado();
+  const acoes = `<div class="cartao">
+    <div class="lateral-titulo">Gabinete</div>
+    <div class="acoes-laterais">
+      <button class="btn btn-ghost btn-full" id="salvar-sair">Salvar e sair</button>
+      <button class="btn btn-ghost btn-full" id="reiniciar">Reiniciar partida</button>
+    </div>
+  </div>`;
+  return `${htmlTopo()}${htmlStats()}
+    <div class="grade"><div>${conteudo}</div>
+      <div class="painel-lateral">${htmlBarraTensao()}${htmlDiario()}${acoes}</div>
+    </div>`;
+}
+
+function htmlIntro(){
+  const salvo = carregar();
+  const difs = Object.entries(DIFICULDADES).map(([ch,d])=>`<button class="dif ${ch==='normal'?'ativo':''}" data-dif="${ch}"><strong>${d.nome}</strong><small>${d.desc}</small></button>`).join("");
+  return `<div class="intro"><div class="intro-card">
+    <span class="selo"><span class="ponto"></span> Transmissão confidencial · Nível Omega</span>
+    <h1>Presidente:<br><span>A Última Linha</span></h1>
+    <p class="subtitulo">Você assume a República Federal de Aurora às vésperas de um conflito que pode engolir o continente. Cada decisão move o mundo para perto da paz — ou para o fogo.</p>
+    <div class="briefing-intro">📡 <b>SITUAÇÃO:</b> A Federação de Kord mobiliza tropas na fronteira de Ardena. Seus aliados querem firmeza. Seus ministros querem tempo. O mundo inteiro está assistindo. Você tem ${ROTEIRO.length} dossiês para decidir o destino de milhões.</div>
+    <div class="campo"><label for="nome">Nome do presidente</label><input type="text" id="nome" maxlength="28" placeholder="Ex.: Marina Costa" autocomplete="off"></div>
+    <div class="campo" style="margin-bottom:10px"><label style="margin-bottom:8px">Perfil de dificuldade</label></div>
+    <div class="difs">${difs}</div>
+    <button class="btn btn-primary btn-full" id="comecar">Assumir o cargo →</button>
+    ${salvo?`<button class="btn btn-ghost btn-full" id="continuar" style="margin-top:10px">Continuar partida salva ( Dia ${salvo.g.dias} )</button>`:""}
+    <div class="aviso-save" id="aviso-save">${salvo?'Partida anterior encontrada.':'Seu progresso é salvo automaticamente neste navegador.'}</div>
+  </div></div>`;
+}
+
+function htmlFinal(){
+  const f = g.final;
+  return `<div class="final-wrap"><div class="final-card" style="--cor-final:${f.cor}">
+    <div class="final-icon">${f.icon}</div>
+    <div class="final-tipo">${esc(f.tipo)}</div>
+    <h2>${esc(f.nome)}</h2>
+    <p class="final-texto">${esc(f.texto)}</p>
+    <div class="relatorio">
+      <div><span>Tensão final</span><b class="mono">${g.stats.tensao}</b></div>
+      <div><span>Diplomacia</span><b class="mono">${g.stats.diplomacia}</b></div>
+      <div><span>Estabilidade</span><b class="mono">${g.stats.estabilidade}</b></div>
+      <div><span>Economia</span><b class="mono">${g.stats.economia}</b></div>
+      <div><span>Defesa</span><b class="mono">${g.stats.defesa}</b></div>
+      <div><span>Decisões</span><b class="mono">${g.escolhas}</b></div>
+    </div>
+    <div class="final-acoes">
+      <button class="btn btn-primary" id="jogar-de-novo">Nova partida</button>
+      <button class="btn btn-ghost" id="ver-diario-final">Ler diário completo</button>
+    </div>
+  </div></div>`;
+}
+
+function render(){
+  const app = el("app");
+  if(etapa==="intro") app.innerHTML = htmlIntro();
+  else if(etapa==="final") app.innerHTML = htmlFinal();
+  else app.innerHTML = htmlJogo();
+  app.scrollTop = 0;
+  window.scrollTo({top:0, behavior:"instant"});
+}
+
+/* ============================================================
+   Eventos de interface
+   ============================================================ */
+
+el("app").addEventListener("click", e=>{
+  const btn = e.target.closest("button");
+  if(!btn) return;
+
+  if(btn.dataset.dif){
+    document.querySelectorAll(".dif").forEach(b=>b.classList.remove("ativo"));
+    btn.classList.add("ativo");
+    return;
+  }
+  if(btn.id==="comecar"){
+    const nome = el("nome").value;
+    const dif = document.querySelector(".dif.ativo")?.dataset.dif || "normal";
+    if(!nome.trim()){ el("nome").focus(); toast("Informe o nome do presidente."); return; }
+    try{ localStorage.removeItem(CHAVE_SAVE); }catch(err){}
+    novoJogo(nome, dif);
+    return;
+  }
+  if(btn.id==="continuar"){
+    const dado = carregar();
+    if(!dado){ render(); return; }
+    g = dado.g;
+    etapa = dado.etapa==="resultado" ? "resultado" : "crise";
+    if(etapa==="crise"){
+      const ev = ROTEIRO.flat().find(x=>x.titulo===dado.criseId?.split(":")[1]);
+      criseAtual = ev || ROTEIRO[Math.min(g.indice,ROTEIRO.length-1)][0];
+      criseAtual.id = dado.criseId;
+    }else{
+      resultadoAtual = dado.resultadoAtual;
+    }
+    render();
+    return;
+  }
+  if(btn.dataset.escolha!==undefined){ escolher(Number(btn.dataset.escolha)); return; }
+  if(btn.id==="proximo"){ proximaCrise(); return; }
+  if(btn.id==="salvar-sair"){
+    salvar(); etapa="intro"; render(); toast("Partida salva. Até a próxima, presidente.");
+    return;
+  }
+  if(btn.id==="reiniciar"){
+    if(confirm("Descartar esta partida e começar do zero?")){
+      try{ localStorage.removeItem(CHAVE_SAVE); }catch(err){}
+      etapa="intro"; render();
+    }
+    return;
+  }
+  if(btn.id==="jogar-de-novo"){ etapa="intro"; render(); return; }
+  if(btn.id==="ver-diario" || btn.id==="ver-diario-final"){
+    const texto = g.historico.length
+      ? g.historico.map(h=>`[Dia ${h.dia}] ${h.titulo}: ${h.texto}`).reverse().join("\n\n")
+      : "Nenhuma decisão registrada.";
+    alert("DIÁRIO DE GABINETE — " + g.nome + "\n\n" + texto);
+    return;
+  }
+});
+
+document.addEventListener("keydown", e=>{
+  if(etapa!=="crise" || !criseAtual) return;
+  const i = parseInt(e.key,10)-1;
+  if(i>=0 && i<criseAtual.opcoes.length){
+    const op = criseAtual.opcoes[i];
+    if((!op.cond || op.cond(g)) && (op.custo||0)<=g.capital) escolher(i);
+  }
+  if(e.key==="Enter" && criseAtual.opcoes.length===1) escolher(0);
+});
+
+render();
+</script>
+</body>
+</html>
